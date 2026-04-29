@@ -49,6 +49,7 @@ You are an expert in React, TypeScript, JavaScript, Rsbuild, Biome, and web appl
 - Test files live in `tests/` with a `.test.tsx` suffix
 - Import test utilities from `@rstest/core`
 - Use `@testing-library/react` for component rendering and queries
+- Use `@testing-library/user-event` (14.5.2) for user interaction simulation
 - `happy-dom` is configured as the test environment
 
 ### Biome

@@ -1,0 +1,33 @@
+.root {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-bg);
+  padding: var(--space-md);
+}
+
+.card_area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 33.75rem;
+  position: relative;
+}
+
+.button_row {
+  margin-top: calc(-1 * var(--space-xl));
+}
+
+.error_inline {
+  width: 100%;
+  max-width: 33.75rem;
+  margin-top: var(--space-md);
+}
+
+@media (min-width: 768px) {
+  .card_area {
+    max-width: 33.75rem;
+  }
+}

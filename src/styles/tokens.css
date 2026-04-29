@@ -1,0 +1,30 @@
+/* Design tokens — override these variables to apply a design system without changing component files */
+:root {
+  /* Colours */
+  --color-bg: #1b1d26;
+  --color-surface: #2b2d3a;
+  --color-text-primary: #cee3e9;
+  --color-text-accent: #52ffa8;
+  --color-error: #ff6b6b;
+  --color-button: #52ffa8;
+  --color-button-hover: #bef0d5;
+
+  /* Typography */
+  --font-size-label: 0.6875rem;
+  --font-size-advice: 1.5rem;
+  --font-weight-normal: 400;
+  --font-weight-bold: 800;
+  --font-family-base: "Manrope", sans-serif;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  /* Border radius */
+  --radius-card: 0.625rem;
+  --radius-button: 50%;
+}
