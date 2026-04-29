@@ -39,7 +39,7 @@ A user who has already seen an advice slip wants to get a different one. They cl
 
 **Why this priority**: Equal priority to auto-load — the button is the primary interaction mechanism of the application. Without it, the app has no interactive value.
 
-**Independent Test**: With advice already displayed, click the "Get Advice" button. Verify that the displayed advice changes (slip number and/or text are different from before) within a reasonable time.
+**Independent Test**: With advice already displayed, click the "Get new advice" button. Verify that the displayed advice changes (slip number and/or text are different from before) within a reasonable time.
 
 **Acceptance Scenarios**:
 

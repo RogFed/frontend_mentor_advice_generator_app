@@ -35,9 +35,10 @@ description: "Task list for Advice Generator App"
 
 - [ ] T004 Create shared TypeScript types in `src/types/advice.ts`: `AdviceSlip` interface (`id: number`, `advice: string`), `FetchStatus` type (`'idle' | 'loading' | 'success' | 'error'`), `AdviceState` interface (`status: FetchStatus`, `slip: AdviceSlip | null`, `error: string | null`), and `AdviceSlipApiResponse` interface (`slip: AdviceSlip`)
 - [ ] T005 Implement `adviceService.ts` in `src/services/adviceService.ts`: export `fetchRandomAdvice(): Promise<AdviceSlip>` which calls `https://api.adviceslip.com/advice?_=${Date.now()}`, throws on `!response.ok`, validates the response JSON has `slip.id` (positive finite number) and `slip.advice` (non-empty string), and throws human-readable error strings for network failure / non-OK response / malformed response per `data-model.md` error message catalogue
+- [ ] T005b [P] Create `ErrorMessage` component in `src/components/ErrorMessage/ErrorMessage.tsx`: accepts `message: string` prop; renders `<div role="alert" className={styles.error}><p>{message}</p></div>`; create `ErrorMessage.module.css` with placeholder token-based error colour styles. **Note**: `role="alert"` is semantically equivalent to `aria-live="assertive" aria-atomic="true"` — do not add `aria-live` separately; this satisfies FR-008.
 - [ ] T006 [P] Write service unit tests in `tests/services/adviceService.test.ts`: (1) resolves with `AdviceSlip` on success, (2) throws network-error message on fetch rejection, (3) throws server-error message on non-OK HTTP response, (4) throws malformed-response message when `slip` field is missing or invalid, (5) URL includes `?_=` cache-busting param
 
-**Checkpoint**: Types defined, service tested → hook and component work can begin in parallel.
+**Checkpoint**: Types defined, service tested, `ErrorMessage` component created → hook and component work can begin in parallel.
 
 ---
 
@@ -50,7 +51,7 @@ description: "Task list for Advice Generator App"
 - [ ] T007 [US1] Implement `useAdvice()` custom hook in `src/hooks/useAdvice.ts`: initialise `AdviceState` with `{ status: 'idle', slip: null, error: null }`; expose `fetchAdvice: () => Promise<void>` that sets `status: 'loading'`, calls `adviceService.fetchRandomAdvice()`, on success sets `{ status: 'success', slip, error: null }`, on failure sets `{ status: 'error', error: message }` preserving current `slip`; call `fetchAdvice` once on mount via `useEffect`
 - [ ] T008 [P] [US1] Create `AdviceCard` component in `src/components/AdviceCard/AdviceCard.tsx`: accepts `slip: AdviceSlip` prop; renders a `<div aria-live="polite">` region containing a labelled slip number (e.g. `<p>ADVICE #{slip.id}</p>`) and the advice text (`<p>{slip.advice}</p>`); create matching `AdviceCard.module.css` with placeholder token-based styles
 - [ ] T009 [P] [US1] Create `LoadingSpinner` component in `src/components/LoadingSpinner/LoadingSpinner.tsx`: accepts `variant: 'card' | 'button'` prop (controls size/position); renders an animated spinner with `role="status"` and visually hidden `<span>Loading…</span>` for screen readers; create `LoadingSpinner.module.css` with CSS animation using only custom properties and `prefers-reduced-motion` override
-- [ ] T010 [US1] Wire `App.tsx`: import `useAdvice`; render initial-load loading state (`status === 'loading' && slip === null` → show `<LoadingSpinner variant="card" />` in card area); render initial-load error state (`status === 'error' && slip === null` → show `<ErrorMessage>` placeholder in card area); render success state (`slip !== null` → show `<AdviceCard slip={slip} />`); replace `App.css` import with `App.module.css` and apply root centering layout
+- [ ] T010 [US1] Wire `App.tsx`: import `useAdvice`; render initial-load loading state (`status === 'loading' && slip === null` → show `<LoadingSpinner variant="card" />` in card area); render initial-load error state (`status === 'error' && slip === null` → show `<ErrorMessage message={state.error ?? 'Something went wrong.'} />` in card area — component available from T005b); render success state (`slip !== null` → show `<AdviceCard slip={slip} />`); replace `App.css` import with `App.module.css` and apply root centering layout
 - [ ] T011 [P] [US1] Write hook tests in `tests/hooks/useAdvice.test.ts` using `renderHook`: (1) auto-fetches on mount and transitions to `success`, (2) sets `status: 'loading'` before service resolves, (3) transitions to `error` with message when service rejects, (4) `slip` persists in error state when previously loaded
 - [ ] T012 [P] [US1] Write `AdviceCard` component test in `tests/components/AdviceCard.test.tsx`: renders slip number and advice text from props; container has `aria-live="polite"` attribute
 - [ ] T013 [P] [US1] Write `LoadingSpinner` component test in `tests/components/LoadingSpinner.test.tsx`: renders without crash for both variants; has `role="status"`
@@ -72,12 +73,12 @@ description: "Task list for Advice Generator App"
 
 ## Phase 5: User Story 3 — Graceful Error Handling (Priority: P2)
 
-**Goal**: When any fetch fails, a clear human-readable error message appears. On initial-load failure it replaces the spinner in the card area; on refresh failure the previous advice remains visible and the error appears below the card. The button remains accessible for retry in both cases.
+**Goal**: Verify and complete error display wiring for both failure paths. The `ErrorMessage` component exists from T005b (Phase 2). This phase confirms both error-display positions are correctly wired in `App.tsx`, that the error clears on retry, and that integration tests cover all error scenarios.
 
 **Independent Test**: Mock a fetch failure. On page load verify error message appears in card area and button is present. Click retry — fetch is attempted again. With advice displayed, mock failure, click button — previous advice stays, error appears below card, button accessible.
 
-- [ ] T018 [US3] Create `ErrorMessage` component in `src/components/ErrorMessage/ErrorMessage.tsx`: accepts `message: string` prop; renders `<div role="alert" className={styles.error}><p>{message}</p></div>`; create `ErrorMessage.module.css` with token-based error colour styles
-- [ ] T019 [US3] Verify `App.tsx` error wiring is complete for both initial-load and refresh error states (T010 and T015 already implement this — confirm `<ErrorMessage message={state.error} />` is rendered in both positions with correct conditional logic and the error clears on next fetch start)
+- [ ] T018 [US3] Verify and harden initial-load error display in `App.tsx`: confirm `<ErrorMessage message={state.error ?? 'Something went wrong.'} />` renders in the card area when `status === 'error' && slip === null`; confirm the advice button is rendered and accessible alongside the error message so the user can retry (FR-007)
+- [ ] T019 [US3] Complete refresh-error display in `App.tsx`: confirm `<ErrorMessage message={state.error ?? 'Something went wrong.'} />` renders *below* the `<AdviceCard>` (not replacing it) when `status === 'error' && slip !== null` (FR-006 refresh-failure path); confirm that `fetchAdvice()` in `useAdvice.ts` sets `error: null` at the start of each new fetch so stale error messages clear immediately when loading begins
 - [ ] T020 [P] [US3] Write `ErrorMessage` component test in `tests/components/ErrorMessage.test.tsx`: renders message text; has `role="alert"`
 - [ ] T021 [P] [US3] Extend `App` integration tests in `tests/components/App.test.tsx`: (1) initial-load failure shows error message in card area and button is visible; (2) refresh failure shows error below card while previous advice remains; (3) clicking retry after error triggers a new fetch and clears error on success
 
@@ -100,20 +101,21 @@ description: "Task list for Advice Generator App"
 T001 (dirs) ──► T002 (tokens) ──► T003 (import tokens)
 T001 ──► T004 (types) ──► T005 (service) ──► T006 (service tests)
                                            ──► T007 (useAdvice hook)
+                T004 ──► T005b (ErrorMessage component)  ← moved to Foundational
                 T004 ──► T008 (AdviceCard)
                 T004 ──► T009 (LoadingSpinner)
-T005, T007, T008, T009 ──► T010 (App wiring US1)
+T005, T005b, T007, T008, T009 ──► T010 (App wiring US1)
 T010 ──► T011 (hook tests)
 T008 ──► T012 (AdviceCard tests)
 T009 ──► T013 (LoadingSpinner tests)
+T005b ──► T020 (ErrorMessage tests)  ← unblocked earlier
 T010 ──► T014 (AdviceButton)
 T014 ──► T015 (App wiring US2)
 T014 ──► T016 (AdviceButton tests)
 T015, T010 ──► T017 (App integration tests)
-T015 ──► T018 (ErrorMessage)
-T018 ──► T019 (verify error wiring)
-T018 ──► T020 (ErrorMessage tests)
-T015, T018 ──► T021 (extended App integration tests)
+T010 ──► T018 (verify initial-load error display)
+T015 ──► T019 (complete refresh-error display + error-clear-on-fetch)
+T018, T019 ──► T021 (extended App integration tests)
 T010, T015, T019 ──► T022 (responsive layout)
 T022 ──► T023 (responsive component styles)
 T022 ──► T024 (a11y audit)
