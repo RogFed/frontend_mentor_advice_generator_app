@@ -5,6 +5,16 @@
 **Status**: Draft
 **Input**: User description: "Build an Advice Generator web application that integrates with the Advice Slip API to retrieve and display random advice slips to the user."
 
+## Clarifications
+
+### Session 2026-04-28
+
+- Q: During a refresh fetch (button click), what should happen to the previously displayed advice? → A: Keep previous advice visible; show loading indicator near the button only.
+- Q: How should new advice content be communicated to screen reader users when it updates dynamically? → A: Wrap advice content in an `aria-live="polite"` region; updates are announced automatically.
+- Q: When a refresh fetch fails, what should happen to the previously visible advice? → A: Keep previous advice visible; show error message alongside or below the card.
+- Q: Should the application automatically retry failed API requests? → A: User-initiated retry only; no automatic retries.
+- Q: What should the advice button label be (visible text and accessible name)? → A: Icon-only button; no visible text; accessible name provided via `aria-label="Get new advice"`; icon asset will be supplied.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 — Auto-Load Advice on Entry (Priority: P1)
@@ -33,8 +43,8 @@ A user who has already seen an advice slip wants to get a different one. They cl
 
 **Acceptance Scenarios**:
 
-1. **Given** advice is currently displayed, **When** the user clicks the advice button, **Then** a loading indicator appears while the new advice is being fetched.
-2. **Given** a fetch is in progress after clicking the button, **When** the API responds successfully, **Then** the new advice slip number and text replace the previous content.
+1. **Given** advice is currently displayed, **When** the user clicks the advice button, **Then** a loading indicator appears near the button while the new advice is being fetched; the previous advice slip number and text remain visible.
+2. **Given** a fetch is in progress after clicking the button, **When** the API responds successfully, **Then** the new advice slip number and text replace the previous content and the loading indicator disappears.
 3. **Given** the user clicks the button rapidly multiple times, **When** the requests complete, **Then** the final displayed advice reflects the last completed request without broken or mixed state.
 4. **Given** the user clicks the button using only a keyboard (Tab to focus, Enter/Space to activate), **When** the button is activated, **Then** new advice is fetched and displayed — identical behaviour to mouse click.
 
@@ -50,9 +60,9 @@ A user attempts to load or refresh advice, but the API request fails (network er
 
 **Acceptance Scenarios**:
 
-1. **Given** the application attempts to fetch advice and the request fails, **When** the error occurs, **Then** a clear, user-friendly error message is displayed (not a raw error object or stack trace).
-2. **Given** an error message is displayed, **When** the user clicks the advice button to retry, **Then** a new fetch attempt is made and the error message is replaced with either new advice or a fresh error message.
-3. **Given** an error has occurred during the initial auto-load, **When** the page is in the error state, **Then** the advice button is still visible and accessible so the user can retry without refreshing the page.
+1. **Given** the application attempts to fetch advice on initial load and the request fails, **When** the error occurs, **Then** a clear, user-friendly error message is displayed in the advice content area (not a raw error object or stack trace) and the advice button is visible.
+2. **Given** advice is displayed and the user clicks the button but the refresh fetch fails, **When** the error occurs, **Then** the previously displayed advice remains visible and an error message appears alongside or below the card; the button remains accessible.
+3. **Given** an error message is displayed, **When** the user clicks the advice button to retry, **Then** the error message is dismissed, a new fetch attempt is made, and the result (new advice or a fresh error) is shown.
 
 ---
 
@@ -68,13 +78,13 @@ A user attempts to load or refresh advice, but the API request fails (network er
 ### Functional Requirements
 
 - **FR-001**: On initial page load, the application MUST automatically fetch a random advice slip from the Advice Slip API without any user interaction.
-- **FR-002**: The application MUST display the advice slip number and advice text returned by the API.
-- **FR-003**: The application MUST display a visible loading indicator while an API request is in progress.
-- **FR-004**: The application MUST provide a button that, when activated, fetches a new random advice slip and replaces the currently displayed advice.
+- **FR-002**: The application MUST display the advice slip number and advice text returned by the API. The advice content area MUST be wrapped in an `aria-live="polite"` live region so that screen readers automatically announce updates when new advice loads.
+- **FR-003**: The application MUST display a visible loading indicator while an API request is in progress. On initial load, the loading indicator replaces the advice content area. During a refresh fetch (button click), the previously displayed advice remains visible and the loading indicator appears near the button only.
+- **FR-004**: The application MUST provide a button that, when activated, fetches a new random advice slip and replaces the currently displayed advice. The button MUST be icon-only (no visible text label); it MUST carry `aria-label="Get new advice"` as its accessible name. The icon element MUST be marked `aria-hidden="true"`. The icon asset will be supplied separately.
 - **FR-005**: The button MUST be disabled (or non-interactive) while a fetch request is in progress to prevent concurrent requests.
-- **FR-006**: When an API request fails for any reason, the application MUST display a clear, human-readable error message.
+- **FR-006**: When an API request fails for any reason, the application MUST display a clear, human-readable error message. On initial-load failure, the error replaces the loading indicator in the advice content area. On refresh failure, the previously displayed advice MUST remain visible and the error message MUST appear alongside or below the card.
 - **FR-007**: After displaying an error, the advice button MUST remain accessible so the user can retry the request.
-- **FR-008**: All interactive elements MUST be keyboard-accessible and operable without a pointer device (WCAG 2.1 AA).
+- **FR-008**: All interactive elements MUST be keyboard-accessible and operable without a pointer device (WCAG 2.1 AA). The icon-only button MUST expose its accessible name exclusively via `aria-label`; the icon MUST be `aria-hidden="true"` to prevent duplicate or meaningless announcements. Error messages MUST use `aria-live="assertive"` so they are announced immediately.
 - **FR-009**: The application MUST be fully responsive and usable across desktop, tablet, and mobile viewports.
 - **FR-010**: Component styling MUST be modular so that a design system (colours, typography, spacing tokens) can be applied or replaced without structural changes to components.
 - **FR-011**: The slip number display MUST be clearly labelled to differentiate it from the advice text (e.g. "ADVICE #42" followed by the advice body).
@@ -104,5 +114,7 @@ A user attempts to load or refresh advice, but the API request fails (network er
 - The application is a single-page experience with no routing, authentication, or user accounts.
 - Persistent storage of previously seen advice is out of scope.
 - The visual design system (colours, fonts, spacing scale) will be provided separately and applied after initial functional implementation; the spec does not mandate specific design values.
+- The advice button icon asset will be provided separately (e.g. as an SVG or image file); the implementation MUST reference it without hard-coding its visual appearance.
 - Internet connectivity is assumed; the application does not need to function offline beyond showing an appropriate error.
+- Failed API requests are NOT retried automatically. Retry is always user-initiated by clicking the advice button.
 - The Advice Slip API does not require CORS configuration on the client side (it supports browser requests).
