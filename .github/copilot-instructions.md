@@ -25,4 +25,5 @@ Whenever dependencies are added, removed, or updated, you **must** also update `
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
+at specs/001-advice-generator-app/plan.md
 <!-- SPECKIT END -->
