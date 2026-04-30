@@ -46,7 +46,7 @@ You are an expert in React, TypeScript, JavaScript, Rsbuild, Biome, and web appl
 
 - Run `bun run test` to run tests
 - Run `bun run test:watch` to run tests in watch mode
-- Test files live in `tests/` with a `.test.tsx` suffix
+- Test files live in `tests/` — use `.test.tsx` for files that render JSX (component tests), `.test.ts` for files that don't (services, hooks)
 - Import test utilities from `@rstest/core`
 - Use `@testing-library/react` for component rendering and queries
 - Use `@testing-library/user-event` (14.5.2) for user interaction simulation

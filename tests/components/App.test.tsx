@@ -1,5 +1,5 @@
 import { describe, expect, it, rstest } from '@rstest/core';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../src/App';
 import * as adviceService from '../../src/services/adviceService';
@@ -38,7 +38,7 @@ describe('App — integration', () => {
   });
 
   it('button is disabled while fetch is in progress', async () => {
-    let resolve: (v: typeof mockSlip) => void = () => { };
+    let resolve: (v: typeof mockSlip) => void = () => {};
     rstest.spyOn(adviceService, 'fetchRandomAdvice').mockReturnValue(
       new Promise(r => {
         resolve = r;
@@ -49,7 +49,9 @@ describe('App — integration', () => {
     const button = screen.getByRole('button', { name: /get new advice/i });
     expect(button).toBeDisabled();
 
-    resolve(mockSlip);
+    await act(async () => {
+      resolve(mockSlip);
+    });
     await waitFor(() => expect(button).not.toBeDisabled());
   });
 
@@ -113,7 +115,7 @@ describe('App — integration', () => {
   });
 
   it('previous advice remains visible during refresh fetch', async () => {
-    let resolve: (v: typeof mockSlip2) => void = () => { };
+    let resolve: (v: typeof mockSlip2) => void = () => {};
     rstest
       .spyOn(adviceService, 'fetchRandomAdvice')
       .mockResolvedValueOnce(mockSlip)
@@ -131,7 +133,9 @@ describe('App — integration', () => {
 
     expect(screen.getByText(/Integration test advice/)).toBeTruthy();
 
-    resolve(mockSlip2);
+    await act(async () => {
+      resolve(mockSlip2);
+    });
     await waitFor(() => screen.getByText(/Second piece of advice/));
   });
 });
