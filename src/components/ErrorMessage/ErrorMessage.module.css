@@ -1,0 +1,7 @@
+.error {
+  color: var(--color-error);
+  font-size: var(--font-size-advice);
+  font-weight: var(--font-weight-normal);
+  text-align: center;
+  padding: var(--space-md);
+}
