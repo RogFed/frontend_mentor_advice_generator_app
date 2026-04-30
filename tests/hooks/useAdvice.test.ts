@@ -21,7 +21,7 @@ describe('useAdvice', () => {
   });
 
   it('sets status to loading before the service resolves', async () => {
-    let resolve: (v: typeof mockSlip) => void = () => { };
+    let resolve: (v: typeof mockSlip) => void = () => {};
     rstest.spyOn(adviceService, 'fetchRandomAdvice').mockReturnValue(
       new Promise(r => {
         resolve = r;

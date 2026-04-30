@@ -14,12 +14,12 @@
   background-color: var(--color-button);
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: box-shadow 0.2s ease;
   position: relative;
 }
 
 .button:hover:not(:disabled) {
-  background-color: var(--color-button-hover);
+  box-shadow: 0 0 2rem var(--color-button-glow);
 }
 
 .button:focus-visible {

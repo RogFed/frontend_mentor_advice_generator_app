@@ -1,3 +1,4 @@
+import iconDice from '../../images/icon-dice.svg';
 import LoadingSpinner from '../LoadingSpinner/LoadingSpinner';
 import styles from './AdviceButton.module.css';
 
@@ -15,7 +16,7 @@ const AdviceButton = ({ onClick, isLoading }: AdviceButtonProps) => (
       onClick={onClick}
       className={styles.button}
     >
-      <img src="/icon-dice.svg" alt="" aria-hidden="true" />
+      <img src={iconDice} alt="" aria-hidden="true" />
       {isLoading && (
         <span className={styles.spinnerWrapper}>
           <LoadingSpinner variant="button" />

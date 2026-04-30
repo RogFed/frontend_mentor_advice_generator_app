@@ -1,17 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@800&display=swap");
+
 /* Design tokens — override these variables to apply a design system without changing component files */
 :root {
   /* Colours */
-  --color-bg: #1b1d26;
-  --color-surface: #2b2d3a;
-  --color-text-primary: #cee3e9;
-  --color-text-accent: #52ffa8;
+  --color-bg: hsl(218, 23%, 16%);
+  --color-surface: hsl(217, 19%, 24%);
+  --color-text-primary: hsl(193, 38%, 86%);
+  --color-text-accent: hsl(150, 100%, 66%);
   --color-error: #ff6b6b;
-  --color-button: #52ffa8;
-  --color-button-hover: #bef0d5;
+  --color-button: hsl(150, 100%, 66%);
+  --color-button-glow: hsl(150, 100%, 66%);
 
   /* Typography */
   --font-size-label: 0.6875rem;
-  --font-size-advice: 1.5rem;
+  --font-size-advice: 1.75rem;
   --font-weight-normal: 400;
   --font-weight-bold: 800;
   --font-family-base: "Manrope", sans-serif;
@@ -25,6 +27,6 @@
   --space-2xl: 3rem;
 
   /* Border radius */
-  --radius-card: 0.625rem;
+  --radius-card: 0.9375rem;
   --radius-button: 50%;
 }
